@@ -88,7 +88,6 @@ const bindHexInput = (key, applyFn) => {
 
     if (parsed) {
       event.target.removeAttribute("aria-invalid");
-      applyFn(parsed);
       return;
     }
 
@@ -104,6 +103,13 @@ const bindHexInput = (key, applyFn) => {
 
     event.target.removeAttribute("aria-invalid");
     event.target.value = picker.value.toUpperCase();
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      event.target.blur();
+    }
   });
 };
 

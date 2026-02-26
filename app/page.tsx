@@ -43,24 +43,24 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen px-6 py-12 sm:px-10">
-      <section className="mx-auto flex w-full max-w-5xl flex-col gap-8 rounded-3xl border border-black/10 bg-white/80 p-6 shadow-[0_20px_65px_-30px_rgba(0,0,0,0.35)] backdrop-blur sm:p-10">
+    <main className="min-h-screen px-5 py-10 sm:px-10 sm:py-14">
+      <section className="mx-auto flex w-full max-w-6xl flex-col gap-10 rounded-3xl border border-black/10 bg-white/80 p-7 shadow-[0_20px_65px_-30px_rgba(0,0,0,0.35)] backdrop-blur sm:p-12">
         <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-black/50">Logo Color Picker</p>
-          <h1 className="text-3xl font-semibold leading-tight text-black sm:text-4xl">Tune logo and background colors</h1>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-black/50">IDU logo colour picker</p>
+          <h1 className="text-3xl font-semibold leading-tight text-black sm:text-5xl">Tune logo and background colors</h1>
           <p className="max-w-2xl text-sm text-black/60 sm:text-base">
             Pick two colors, preview instantly, and copy exact HEX values with one click.
           </p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <div className="grid gap-7 lg:grid-cols-[1.35fr_1fr]">
           <div
-            className="relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-2xl border border-black/10 p-8 sm:min-h-[380px]"
+            className="relative flex min-h-[390px] items-center justify-center overflow-hidden rounded-2xl border border-black/10 p-10 sm:min-h-[470px]"
             style={{ backgroundColor: background }}
           >
             <div
               aria-label="Logo preview"
-              className="h-[110px] w-full max-w-[420px] sm:h-[150px]"
+              className="h-[160px] w-full max-w-[560px] sm:h-[220px]"
               style={{
                 backgroundColor: logoColor,
                 maskImage: `url('${logoPath}')`,
@@ -75,7 +75,7 @@ export default function Home() {
             />
           </div>
 
-          <div className="space-y-4 rounded-2xl border border-black/10 bg-white p-5 sm:p-6">
+          <div className="space-y-5 rounded-2xl border border-black/10 bg-white p-6 sm:p-7">
             <ColorControl
               label="Background"
               value={background}
@@ -121,14 +121,12 @@ function ColorControl({
   const onHexInput = (nextValue: string) => {
     const next = nextValue.toUpperCase();
     setHexInput(next);
-    const parsed = parseHex(next);
-    if (parsed) onChange(parsed);
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-black/10 p-4">
+    <div className="space-y-3 rounded-xl border border-black/10 p-5">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-black">{label}</p>
+        <p className="text-base font-medium text-black">{label}</p>
         <input
           aria-label={`${label} color`}
           type="color"
@@ -140,18 +138,26 @@ function ColorControl({
               setHexInput(parsed);
             }
           }}
-          className="h-10 w-14 cursor-pointer rounded-md border border-black/15 bg-transparent p-0.5"
+          className="h-12 w-16 cursor-pointer rounded-md border border-black/15 bg-transparent p-0.5"
         />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         <input
           value={hexInput}
           onChange={(event) => onHexInput(event.target.value)}
-          onBlur={() => setHexInput(parsedHex ?? value)}
+          onBlur={(event) => {
+            const parsed = parseHex(event.target.value);
+            if (parsed) {
+              onChange(parsed);
+              setHexInput(parsed);
+              return;
+            }
+            setHexInput(value);
+          }}
           autoComplete="off"
           spellCheck={false}
           inputMode="text"
-          className={`h-10 w-full rounded-md border px-3 font-mono text-sm uppercase tracking-wide outline-none ${
+          className={`h-12 w-full rounded-md border px-3 font-mono text-base uppercase tracking-wide outline-none ${
             isValid
               ? "border-black/15 bg-black/[0.02] text-black/80"
               : "border-red-300 bg-red-50 text-red-700"
@@ -160,7 +166,7 @@ function ColorControl({
         <button
           type="button"
           onClick={onCopy}
-          className="h-10 rounded-md border border-black/15 px-3 text-sm font-medium text-black transition hover:bg-black/5"
+          className="h-12 rounded-md border border-black/15 px-4 text-base font-medium text-black transition hover:bg-black/5"
         >
           {copied ? "Copied" : "Copy"}
         </button>
