@@ -15,19 +15,13 @@ const controls = {
 };
 
 const normalizeHex = (value) => {
-  const cleaned = value.trim().toUpperCase();
+  const cleaned = value.trim();
   return cleaned.startsWith("#") ? cleaned : `#${cleaned}`;
-};
-
-const expandShortHex = (hex) => {
-  if (!/^#[0-9A-F]{3}$/.test(hex)) return hex;
-  return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
 };
 
 const parseHex = (value) => {
   const normalized = normalizeHex(value);
-  if (/^#[0-9A-F]{6}$/.test(normalized)) return normalized;
-  if (/^#[0-9A-F]{3}$/.test(normalized)) return expandShortHex(normalized);
+  if (/^#[0-9a-fA-F]{6}$/.test(normalized)) return normalized;
   return null;
 };
 
@@ -82,9 +76,7 @@ const bindHexInput = (key, applyFn) => {
   const picker = controls[key].picker;
 
   input.addEventListener("input", (event) => {
-    const next = event.target.value.toUpperCase();
-    event.target.value = next;
-    const parsed = parseHex(next);
+    const parsed = parseHex(event.target.value);
 
     if (parsed) {
       event.target.removeAttribute("aria-invalid");

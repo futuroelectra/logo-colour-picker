@@ -3,19 +3,13 @@
 import { useEffect, useState } from "react";
 
 const clampHex = (hex: string) => {
-  const cleaned = hex.trim().toUpperCase();
+  const cleaned = hex.trim();
   return cleaned.startsWith("#") ? cleaned : `#${cleaned}`;
-};
-
-const expandShortHex = (hex: string) => {
-  if (!/^#[0-9A-F]{3}$/.test(hex)) return hex;
-  return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
 };
 
 const parseHex = (value: string) => {
   const normalized = clampHex(value);
-  if (/^#[0-9A-F]{6}$/.test(normalized)) return normalized;
-  if (/^#[0-9A-F]{3}$/.test(normalized)) return expandShortHex(normalized);
+  if (/^#[0-9a-fA-F]{6}$/.test(normalized)) return normalized;
   return null;
 };
 
@@ -119,8 +113,7 @@ function ColorControl({
   }, [value]);
 
   const onHexInput = (nextValue: string) => {
-    const next = nextValue.toUpperCase();
-    setHexInput(next);
+    setHexInput(nextValue);
   };
 
   return (
