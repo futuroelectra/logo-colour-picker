@@ -2,15 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-const clampHex = (hex: string) => {
-  const cleaned = hex.trim();
-  return cleaned.startsWith("#") ? cleaned : `#${cleaned}`;
-};
-
-const parseHex = (value: string) => {
-  const normalized = clampHex(value);
-  if (/^#[0-9a-fA-F]{6}$/.test(normalized)) return normalized;
-  return null;
+const isValidHex = (value: string) => /^#?[0-9a-fA-F]{6}$/.test(value.trim());
+const normalizeHex = (value: string) => {
+  const trimmed = value.trim();
+  return trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
 };
 
 type CopyTarget = "background" | "logo" | null;
@@ -105,8 +100,7 @@ function ColorControl({
   onCopy: () => void;
 }) {
   const [hexInput, setHexInput] = useState(value);
-  const parsedHex = parseHex(hexInput);
-  const isValid = parsedHex !== null;
+  const isValid = isValidHex(hexInput);
 
   useEffect(() => {
     setHexInput(value);
@@ -125,11 +119,8 @@ function ColorControl({
           type="color"
           value={value}
           onChange={(event) => {
-            const parsed = parseHex(event.target.value);
-            if (parsed) {
-              onChange(parsed);
-              setHexInput(parsed);
-            }
+            onChange(event.target.value);
+            setHexInput(event.target.value);
           }}
           className="h-12 w-16 cursor-pointer rounded-md border border-black/15 bg-transparent p-0.5"
         />
@@ -139,13 +130,18 @@ function ColorControl({
           value={hexInput}
           onChange={(event) => onHexInput(event.target.value)}
           onBlur={(event) => {
-            const parsed = parseHex(event.target.value);
-            if (parsed) {
-              onChange(parsed);
-              setHexInput(parsed);
+            if (isValidHex(event.target.value)) {
+              const normalized = normalizeHex(event.target.value);
+              onChange(normalized);
+              setHexInput(normalized);
               return;
             }
             setHexInput(value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              (event.target as HTMLInputElement).blur();
+            }
           }}
           autoComplete="off"
           spellCheck={false}
