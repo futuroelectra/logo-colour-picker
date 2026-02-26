@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IDU Logo Colour Picker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="card" aria-label="IDU logo colour picker">
+        <header class="head">
+          <p class="eyebrow">IDU logo colour picker</p>
+          <h1>Simple background + logo hex applier</h1>
+        </header>
+
+        <div class="layout">
+          <div class="preview" id="preview">
+            <div class="logo" id="logo"></div>
+          </div>
+
+          <aside class="controls">
+            <section class="control">
+              <div class="row">
+                <label for="bg-color">Background</label>
+                <input id="bg-color" type="color" value="#F5F6F8" />
+              </div>
+              <input id="bg-hex" type="text" value="#F5F6F8" placeholder="#RRGGBB" autocomplete="off" spellcheck="false" />
+            </section>
+
+            <section class="control">
+              <div class="row">
+                <label for="logo-color">Logo</label>
+                <input id="logo-color" type="color" value="#101014" />
+              </div>
+              <input id="logo-hex" type="text" value="#101014" placeholder="#RRGGBB" autocomplete="off" spellcheck="false" />
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
