@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Logo Colour Picker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="shell" aria-label="Logo colour picker">
+        <header class="intro">
+          <p class="eyebrow">Logo Colour Picker</p>
+          <h1>Tune logo and background colours</h1>
+          <p class="subtitle">Adjust each swatch and copy exact hex values in one click.</p>
+        </header>
+
+        <div class="layout">
+          <div class="preview" id="preview" aria-live="polite">
+            <div class="logo-mask" id="logo"></div>
+          </div>
+
+          <aside class="controls">
+            <section class="control">
+              <div class="control-head">
+                <p>Background</p>
+                <input id="background-picker" type="color" value="#F5F6F8" aria-label="Background colour" />
+              </div>
+              <div class="copy-row">
+                <input id="background-hex" type="text" value="#F5F6F8" readonly />
+                <button id="background-copy" type="button">Copy</button>
+              </div>
+            </section>
+
+            <section class="control">
+              <div class="control-head">
+                <p>Logo</p>
+                <input id="logo-picker" type="color" value="#101014" aria-label="Logo colour" />
+              </div>
+              <div class="copy-row">
+                <input id="logo-hex" type="text" value="#101014" readonly />
+                <button id="logo-copy" type="button">Copy</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

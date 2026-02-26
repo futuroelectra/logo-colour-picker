@@ -1,65 +1,131 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+
+const clampHex = (hex: string) => {
+  const cleaned = hex.trim().toUpperCase();
+  return cleaned.startsWith("#") ? cleaned : `#${cleaned}`;
+};
+
+type CopyTarget = "background" | "logo" | null;
 
 export default function Home() {
+  const [background, setBackground] = useState("#F5F6F8");
+  const [logoColor, setLogoColor] = useState("#101014");
+  const [copied, setCopied] = useState<CopyTarget>(null);
+  const logoPath = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/logo.svg`;
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(null), 1200);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const copyHex = async (target: Exclude<CopyTarget, null>, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(target);
+    } catch {
+      setCopied(null);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen px-6 py-12 sm:px-10">
+      <section className="mx-auto flex w-full max-w-5xl flex-col gap-8 rounded-3xl border border-black/10 bg-white/80 p-6 shadow-[0_20px_65px_-30px_rgba(0,0,0,0.35)] backdrop-blur sm:p-10">
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-black/50">Logo Color Picker</p>
+          <h1 className="text-3xl font-semibold leading-tight text-black sm:text-4xl">Tune logo and background colors</h1>
+          <p className="max-w-2xl text-sm text-black/60 sm:text-base">
+            Pick two colors, preview instantly, and copy exact HEX values with one click.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+          <div
+            className="relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-2xl border border-black/10 p-8 sm:min-h-[380px]"
+            style={{ backgroundColor: background }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            <div
+              aria-label="Logo preview"
+              className="h-[110px] w-full max-w-[420px] sm:h-[150px]"
+              style={{
+                backgroundColor: logoColor,
+                maskImage: `url('${logoPath}')`,
+                WebkitMaskImage: `url('${logoPath}')`,
+                maskPosition: "center",
+                WebkitMaskPosition: "center",
+                maskRepeat: "no-repeat",
+                WebkitMaskRepeat: "no-repeat",
+                maskSize: "contain",
+                WebkitMaskSize: "contain",
+              }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+
+          <div className="space-y-4 rounded-2xl border border-black/10 bg-white p-5 sm:p-6">
+            <ColorControl
+              label="Background"
+              value={background}
+              copied={copied === "background"}
+              onChange={setBackground}
+              onCopy={() => copyHex("background", background)}
+            />
+            <ColorControl
+              label="Logo"
+              value={logoColor}
+              copied={copied === "logo"}
+              onChange={setLogoColor}
+              onCopy={() => copyHex("logo", logoColor)}
+            />
+          </div>
         </div>
-      </main>
+      </section>
+    </main>
+  );
+}
+
+function ColorControl({
+  label,
+  value,
+  copied,
+  onChange,
+  onCopy,
+}: {
+  label: string;
+  value: string;
+  copied: boolean;
+  onChange: (color: string) => void;
+  onCopy: () => void;
+}) {
+  const normalized = clampHex(value);
+
+  return (
+    <div className="space-y-2 rounded-xl border border-black/10 p-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-black">{label}</p>
+        <input
+          aria-label={`${label} color`}
+          type="color"
+          value={value}
+          onChange={(event) => onChange(clampHex(event.target.value))}
+          className="h-10 w-14 cursor-pointer rounded-md border border-black/15 bg-transparent p-0.5"
+        />
+      </div>
+      <div className="flex items-center gap-2">
+        <input
+          readOnly
+          value={normalized}
+          className="h-10 w-full rounded-md border border-black/15 bg-black/[0.02] px-3 font-mono text-sm uppercase tracking-wide text-black/80 outline-none"
+        />
+        <button
+          type="button"
+          onClick={onCopy}
+          className="h-10 rounded-md border border-black/15 px-3 text-sm font-medium text-black transition hover:bg-black/5"
+        >
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
     </div>
   );
 }
