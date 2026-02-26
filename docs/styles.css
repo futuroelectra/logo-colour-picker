@@ -155,6 +155,12 @@ input[type="color"] {
   background: color-mix(in srgb, #fff 96%, #111217 4%);
 }
 
+.copy-row input[aria-invalid="true"] {
+  border-color: #db6a6a;
+  background: #fff1f1;
+  color: #8e2e2e;
+}
+
 button {
   height: 2.3rem;
   border: 1px solid var(--stroke);

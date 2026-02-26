@@ -7,6 +7,18 @@ const clampHex = (hex: string) => {
   return cleaned.startsWith("#") ? cleaned : `#${cleaned}`;
 };
 
+const expandShortHex = (hex: string) => {
+  if (!/^#[0-9A-F]{3}$/.test(hex)) return hex;
+  return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
+};
+
+const parseHex = (value: string) => {
+  const normalized = clampHex(value);
+  if (/^#[0-9A-F]{6}$/.test(normalized)) return normalized;
+  if (/^#[0-9A-F]{3}$/.test(normalized)) return expandShortHex(normalized);
+  return null;
+};
+
 type CopyTarget = "background" | "logo" | null;
 
 export default function Home() {
@@ -98,7 +110,20 @@ function ColorControl({
   onChange: (color: string) => void;
   onCopy: () => void;
 }) {
-  const normalized = clampHex(value);
+  const [hexInput, setHexInput] = useState(value);
+  const parsedHex = parseHex(hexInput);
+  const isValid = parsedHex !== null;
+
+  useEffect(() => {
+    setHexInput(value);
+  }, [value]);
+
+  const onHexInput = (nextValue: string) => {
+    const next = nextValue.toUpperCase();
+    setHexInput(next);
+    const parsed = parseHex(next);
+    if (parsed) onChange(parsed);
+  };
 
   return (
     <div className="space-y-2 rounded-xl border border-black/10 p-4">
@@ -108,15 +133,29 @@ function ColorControl({
           aria-label={`${label} color`}
           type="color"
           value={value}
-          onChange={(event) => onChange(clampHex(event.target.value))}
+          onChange={(event) => {
+            const parsed = parseHex(event.target.value);
+            if (parsed) {
+              onChange(parsed);
+              setHexInput(parsed);
+            }
+          }}
           className="h-10 w-14 cursor-pointer rounded-md border border-black/15 bg-transparent p-0.5"
         />
       </div>
       <div className="flex items-center gap-2">
         <input
-          readOnly
-          value={normalized}
-          className="h-10 w-full rounded-md border border-black/15 bg-black/[0.02] px-3 font-mono text-sm uppercase tracking-wide text-black/80 outline-none"
+          value={hexInput}
+          onChange={(event) => onHexInput(event.target.value)}
+          onBlur={() => setHexInput(parsedHex ?? value)}
+          autoComplete="off"
+          spellCheck={false}
+          inputMode="text"
+          className={`h-10 w-full rounded-md border px-3 font-mono text-sm uppercase tracking-wide outline-none ${
+            isValid
+              ? "border-black/15 bg-black/[0.02] text-black/80"
+              : "border-red-300 bg-red-50 text-red-700"
+          }`}
         />
         <button
           type="button"

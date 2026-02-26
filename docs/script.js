@@ -19,16 +19,34 @@ const normalizeHex = (value) => {
   return cleaned.startsWith("#") ? cleaned : `#${cleaned}`;
 };
 
+const expandShortHex = (hex) => {
+  if (!/^#[0-9A-F]{3}$/.test(hex)) return hex;
+  return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
+};
+
+const parseHex = (value) => {
+  const normalized = normalizeHex(value);
+  if (/^#[0-9A-F]{6}$/.test(normalized)) return normalized;
+  if (/^#[0-9A-F]{3}$/.test(normalized)) return expandShortHex(normalized);
+  return null;
+};
+
 const applyBackground = (hex) => {
-  const value = normalizeHex(hex);
+  const value = parseHex(hex);
+  if (!value) return;
   preview.style.backgroundColor = value;
+  controls.background.picker.value = value;
   controls.background.hex.value = value;
+  controls.background.hex.removeAttribute("aria-invalid");
 };
 
 const applyLogo = (hex) => {
-  const value = normalizeHex(hex);
+  const value = parseHex(hex);
+  if (!value) return;
   logo.style.backgroundColor = value;
+  controls.logo.picker.value = value;
   controls.logo.hex.value = value;
+  controls.logo.hex.removeAttribute("aria-invalid");
 };
 
 const copyHex = async (key) => {
@@ -59,8 +77,38 @@ controls.logo.picker.addEventListener("input", (event) => {
   applyLogo(event.target.value);
 });
 
-controls.background.hex.addEventListener("click", () => copyHex("background"));
-controls.logo.hex.addEventListener("click", () => copyHex("logo"));
+const bindHexInput = (key, applyFn) => {
+  const input = controls[key].hex;
+  const picker = controls[key].picker;
+
+  input.addEventListener("input", (event) => {
+    const next = event.target.value.toUpperCase();
+    event.target.value = next;
+    const parsed = parseHex(next);
+
+    if (parsed) {
+      event.target.removeAttribute("aria-invalid");
+      applyFn(parsed);
+      return;
+    }
+
+    event.target.setAttribute("aria-invalid", "true");
+  });
+
+  input.addEventListener("blur", (event) => {
+    const parsed = parseHex(event.target.value);
+    if (parsed) {
+      applyFn(parsed);
+      return;
+    }
+
+    event.target.removeAttribute("aria-invalid");
+    event.target.value = picker.value.toUpperCase();
+  });
+};
+
+bindHexInput("background", applyBackground);
+bindHexInput("logo", applyLogo);
 controls.background.copy.addEventListener("click", () => copyHex("background"));
 controls.logo.copy.addEventListener("click", () => copyHex("logo"));
 
